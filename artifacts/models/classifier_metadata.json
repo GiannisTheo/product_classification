@@ -1,0 +1,62 @@
+{
+  "creation_timestamp_utc": "2026-08-09T15:23:50.469863+00:00",
+  "model_type": "LogisticRegression",
+  "candidate_id": "logistic_regression_c_10p0_unweighted",
+  "parameters": {
+    "C": 10.0,
+    "class_weight": null,
+    "solver": "lbfgs",
+    "penalty": "l2",
+    "max_iter": 2000,
+    "tol": 0.0001,
+    "random_state": 42
+  },
+  "selection_metric": "macro_f1",
+  "validation_metrics": {
+    "accuracy": 0.9779799578059072,
+    "macro_precision": 0.9838503590368353,
+    "macro_recall": 0.9733749643532171,
+    "macro_f1": 0.9785038710743326,
+    "weighted_precision": 0.9778793608588452,
+    "weighted_recall": 0.9779799578059072,
+    "weighted_f1": 0.9778655191220277
+  },
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "embedding_model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "embedding_dimension": 384,
+  "embedding_normalized": true,
+  "label_mapping_path": "data/processed/label_mapping.json",
+  "random_seed": 42,
+  "training": {
+    "train_rows": 70789,
+    "validation_rows": 15168,
+    "fit_split": "train only",
+    "selection_split": "validation only"
+  },
+  "environment": {
+    "scikit_learn_version": "1.7.2",
+    "numpy_version": "2.2.6",
+    "pandas_version": "2.3.3",
+    "joblib_version": "1.5.3"
+  },
+  "probability_output": {
+    "available": true,
+    "validation_probabilities_path": "reports/model_selection/validation_probabilities.npy",
+    "class_order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ]
+  },
+  "reload_validation_predictions_identical": true,
+  "test_evaluated": false,
+  "transformer_loaded_during_training": false,
+  "classifier_artifact_path": "artifacts/models/classifier.joblib"
+}
