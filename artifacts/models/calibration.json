@@ -1,0 +1,74 @@
+{
+  "creation_timestamp_utc": "2026-08-09T20:23:40.422701+00:00",
+  "method": "none_native_predict_proba",
+  "applied": false,
+  "temperature": 1.0,
+  "fitted_temperature_considered": 0.9756053517198329,
+  "class_order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "fit_source": "validation_temperature_calibration_subset",
+  "decision_source": "validation_threshold_selection_subset",
+  "validation_partition": {
+    "random_seed": 42,
+    "stratified": true,
+    "calibration_rows": 7584,
+    "threshold_selection_rows": 7584,
+    "overlap_rows": 0
+  },
+  "fit_diagnostics": {
+    "temperature": 0.9756053517198329,
+    "calibration_nll_before": 0.08113819829043466,
+    "calibration_nll_after": 0.08109118028054031,
+    "optimization": {
+      "method": "bounded_golden_section_search_on_log_temperature",
+      "temperature_bounds": [
+        0.2,
+        5.0
+      ],
+      "iterations": 80
+    }
+  },
+  "selection_subset_metrics": {
+    "raw": {
+      "negative_log_loss": 0.07386691300285318,
+      "multiclass_brier_score": 0.03455370843407472,
+      "expected_calibration_error": 0.008688672862656985,
+      "number_of_bins": 10
+    },
+    "temperature_scaled": {
+      "negative_log_loss": 0.07357882391811693,
+      "multiclass_brier_score": 0.03441912302170239,
+      "expected_calibration_error": 0.00751623293464868,
+      "number_of_bins": 10
+    }
+  },
+  "decision": {
+    "applied": false,
+    "method": "none_native_predict_proba",
+    "temperature": 1.0,
+    "fitted_temperature_considered": 0.9756053517198329,
+    "meaningfully_miscalibrated": false,
+    "meaningful_improvement": false,
+    "ece_reduction": 0.0011724399280083056,
+    "negative_log_loss_change": -0.00028808908473625106,
+    "multiclass_brier_score_change": -0.0001345854123723303,
+    "decision_reason": "Native probabilities were retained because held-out validation ECE was below 0.02; the model was not meaningfully miscalibrated.",
+    "decision_criteria": {
+      "minimum_raw_ece": 0.02,
+      "minimum_ece_reduction": 0.002,
+      "maximum_nll_increase": 0.0001,
+      "maximum_brier_increase": 0.0001
+    }
+  },
+  "test_data_used": false
+}

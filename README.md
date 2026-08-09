@@ -4,8 +4,9 @@ This project prepares product-listing text for a multiclass category classifier.
 The current implementation covers exploratory analysis, conservative cleaning,
 field-marked model-text construction, deterministic label encoding, and
 train/validation/test splitting. It generates reusable dense embeddings with a
-frozen pretrained Sentence Transformer, then trains and selects a lightweight
-linear classifier using the validation split only.
+frozen pretrained Sentence Transformer, trains and selects a lightweight linear
+classifier using validation data, freezes a validation-derived production
+safeguard, and performs final test evaluation plus systematic error analysis.
 
 ## Project structure
 
@@ -18,7 +19,10 @@ linear classifier using the validation split only.
 │   ├── splits/                      # Train, validation, and test CSV files
 │   └── embeddings/                  # Aligned embedding and label NumPy arrays
 ├── artifacts/models/                # Selected fitted classifier and metadata
-├── reports/model_selection/          # Validation comparisons and diagnostics
+│                                      # Calibration and frozen decision policy
+├── reports/
+│   ├── model_selection/              # Validation comparisons and diagnostics
+│   └── final_evaluation/             # Final metrics, predictions, analysis, figures
 ├── src/product_classifier/
 │   ├── config.py                    # Central paths, columns, seed, and split fractions
 │   ├── data/
@@ -29,7 +33,11 @@ linear classifier using the validation split only.
 │   ├── embeddings/encoder.py        # Frozen CPU Sentence Transformer encoder
 │   ├── modeling/
 │   │   ├── training.py               # Input validation and candidate fitting
-│   │   ├── evaluation.py             # Metrics, selection, and report construction
+│   │   ├── evaluation.py             # Metrics and validation model selection
+│   │   ├── calibration.py            # ECE, Brier error, reliability, temperature scaling
+│   │   ├── uncertainty.py            # Confidence, margins, abstention policy
+│   │   ├── error_analysis.py         # Confusions and systematic failure analysis
+│   │   ├── reporting.py              # Analytical figures and Markdown report
 │   │   └── persistence.py            # Reusable joblib model loading/saving
 │   └── utils/io.py                  # Dataset discovery and JSON/file utilities
 ├── scripts/
@@ -37,6 +45,7 @@ linear classifier using the validation split only.
 │   ├── prepare_model_data.py        # Cleaned data → modeling splits workflow
 │   ├── generate_embeddings.py       # Existing splits → normalized embeddings
 │   ├── train_classifier.py           # Train embeddings → selected classifier
+│   ├── evaluate_model.py              # Validation policy → final test/error analysis
 │   └── install_dependencies.sh      # CPU-only PyTorch/environment setup
 ├── requirements.txt                 # Non-Torch Python dependencies
 └── data_exploration_cleaning.py     # Backward-compatible stage-one entry point
@@ -68,6 +77,14 @@ Dense normalized embeddings
 Lightweight CPU classifier training
     ↓
 Validation-based model selection
+    ↓
+Probability / uncertainty analysis
+    ↓
+Validation-derived production safeguard
+    ↓
+Final untouched test evaluation
+    ↓
+Systematic error analysis
 ```
 
 The split is deterministic (`random_seed = 42`) and targets 70% training, 15%
@@ -92,10 +109,26 @@ accuracy and Weighted F1 are secondary metrics. Logistic Regression is preferred
 for a near tie because its class probabilities support later calibration and
 confidence analysis.
 
-The validation split is used for candidate comparison and model selection. The
-test arrays and test labels remain untouched: no final test performance has been
-measured or documented. The selected classifier remains fitted on training data
-only so validation data can support the next calibration stage.
+Macro F1 is the primary aggregate metric because category support is highly
+imbalanced and every category should influence evaluation equally. The selected
+classifier remains fitted on training data only.
+
+The final-evaluation stage deterministically splits validation into a temperature-
+calibration subset and a threshold-selection subset. It checks native probability
+calibration, evaluates a simple scalar temperature candidate, and retains
+calibration only when held-out validation improvement is meaningful. It then
+selects a confidence threshold and, only when validation evidence supports it, a
+top-two probability-margin rule. Predictions that fail the frozen rule return
+`MANUAL_REVIEW` instead of being automatically categorized.
+
+The test CSV, embeddings, and labels are loaded only after
+`artifacts/models/calibration.json` and `artifacts/models/decision_policy.json`
+have been saved. Test results never change the classifier, calibration approach,
+confidence threshold, or margin threshold. Reports under
+`reports/final_evaluation/` include complete test predictions, per-category
+performance, calibration and confidence-coverage analyses, confusion pairs,
+high-confidence errors, representative review cases, six analytical figures, and
+an assignment-ready Markdown report.
 
 ## CPU-only installation
 
@@ -120,7 +153,15 @@ python scripts/run_data_analysis.py
 python scripts/prepare_model_data.py
 python scripts/generate_embeddings.py
 python scripts/train_classifier.py
+python scripts/evaluate_model.py
 ```
+
+`evaluate_model.py` uses the already-saved CPU embeddings; it does not load or
+fine-tune the Sentence Transformer and does not retrain the classifier. The test
+set is evaluated only after every production decision is fixed from validation.
+Higher confidence/margin requirements reduce incorrect automatic categories but
+increase manual-review volume; the generated threshold analysis quantifies this
+coverage-versus-reliability trade-off.
 
 Embedding artifacts are not silently overwritten. To intentionally regenerate
 them, run:

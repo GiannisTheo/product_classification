@@ -1,0 +1,442 @@
+{
+  "creation_timestamp_utc": "2026-08-09T20:31:29.538351+00:00",
+  "model": {
+    "model_type": "LogisticRegression",
+    "candidate_id": "logistic_regression_c_10p0_unweighted",
+    "parameters": {
+      "C": 10.0,
+      "class_weight": null,
+      "solver": "lbfgs",
+      "penalty": "l2",
+      "max_iter": 2000,
+      "tol": 0.0001,
+      "random_state": 42
+    },
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "embedding_dimension": 384,
+    "validation_metrics_reproduced": {
+      "accuracy": 0.9779799578059072,
+      "macro_precision": 0.9838503590368353,
+      "macro_recall": 0.9733749643532171,
+      "macro_f1": 0.9785038710743326,
+      "weighted_precision": 0.9778793608588452,
+      "weighted_recall": 0.9779799578059072,
+      "weighted_f1": 0.9778655191220277
+    },
+    "reload_validation_predictions_identical": true
+  },
+  "test_metrics": {
+    "accuracy": 0.9769910337552743,
+    "macro_precision": 0.9822558009131657,
+    "macro_recall": 0.9727226797370389,
+    "macro_f1": 0.9771762059895958,
+    "weighted_precision": 0.9768608868795384,
+    "weighted_recall": 0.9769910337552743,
+    "weighted_f1": 0.9768453855708057
+  },
+  "calibration": {
+    "creation_timestamp_utc": "2026-08-09T20:23:40.422701+00:00",
+    "method": "none_native_predict_proba",
+    "applied": false,
+    "temperature": 1.0,
+    "fitted_temperature_considered": 0.9756053517198329,
+    "class_order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "fit_source": "validation_temperature_calibration_subset",
+    "decision_source": "validation_threshold_selection_subset",
+    "validation_partition": {
+      "random_seed": 42,
+      "stratified": true,
+      "calibration_rows": 7584,
+      "threshold_selection_rows": 7584,
+      "overlap_rows": 0
+    },
+    "fit_diagnostics": {
+      "temperature": 0.9756053517198329,
+      "calibration_nll_before": 0.08113819829043466,
+      "calibration_nll_after": 0.08109118028054031,
+      "optimization": {
+        "method": "bounded_golden_section_search_on_log_temperature",
+        "temperature_bounds": [
+          0.2,
+          5.0
+        ],
+        "iterations": 80
+      }
+    },
+    "selection_subset_metrics": {
+      "raw": {
+        "negative_log_loss": 0.07386691300285318,
+        "multiclass_brier_score": 0.03455370843407472,
+        "expected_calibration_error": 0.008688672862656985,
+        "number_of_bins": 10
+      },
+      "temperature_scaled": {
+        "negative_log_loss": 0.07357882391811693,
+        "multiclass_brier_score": 0.03441912302170239,
+        "expected_calibration_error": 0.00751623293464868,
+        "number_of_bins": 10
+      }
+    },
+    "decision": {
+      "applied": false,
+      "method": "none_native_predict_proba",
+      "temperature": 1.0,
+      "fitted_temperature_considered": 0.9756053517198329,
+      "meaningfully_miscalibrated": false,
+      "meaningful_improvement": false,
+      "ece_reduction": 0.0011724399280083056,
+      "negative_log_loss_change": -0.00028808908473625106,
+      "multiclass_brier_score_change": -0.0001345854123723303,
+      "decision_reason": "Native probabilities were retained because held-out validation ECE was below 0.02; the model was not meaningfully miscalibrated.",
+      "decision_criteria": {
+        "minimum_raw_ece": 0.02,
+        "minimum_ece_reduction": 0.002,
+        "maximum_nll_increase": 0.0001,
+        "maximum_brier_increase": 0.0001
+      }
+    },
+    "test_data_used": false
+  },
+  "production_safeguard": {
+    "creation_timestamp_utc": "2026-08-09T20:23:40.422701+00:00",
+    "confidence_source": "native_predict_proba",
+    "confidence_threshold": 0.81,
+    "use_margin_threshold": true,
+    "margin_threshold": 0.76,
+    "accepted_decision": "AUTO_ACCEPT",
+    "rejected_decision": "MANUAL_REVIEW",
+    "selection_source": "validation_threshold_selection_subset",
+    "selection_criterion": "lowest threshold reaching the validation-derived accepted-accuracy target while retaining minimum useful coverage",
+    "operating_target": {
+      "accepted_accuracy": 0.99,
+      "minimum_coverage": 0.8,
+      "rationale": "Chosen after inspecting the validation confidence-risk curve: 99% accepted accuracy was attainable while preserving more than 95% automation coverage."
+    },
+    "validation_probability_only_operating_point": {
+      "confidence_threshold": 0.81,
+      "coverage": 0.9553006329113924,
+      "abstention_rate": 0.0446993670886076,
+      "accepted_accuracy": 0.9903381642512077,
+      "accepted_macro_f1": 0.991224670171085,
+      "accepted_products": 7245,
+      "manual_review_products": 339,
+      "incorrect_auto_assignments": 70,
+      "target_accepted_accuracy": 0.99,
+      "minimum_meaningful_coverage": 0.8,
+      "target_met": true,
+      "selection_criterion": "lowest threshold reaching the validation-derived accepted-accuracy target while retaining minimum useful coverage"
+    },
+    "margin_decision_reason": "The lowest qualifying validation margin improved accepted accuracy by at least 0.2 percentage points with no more than 5 percentage points of coverage loss.",
+    "margin_validation_analysis": {
+      "use_margin_threshold": true,
+      "margin_threshold": 0.76,
+      "decision_reason": "The lowest qualifying validation margin improved accepted accuracy by at least 0.2 percentage points with no more than 5 percentage points of coverage loss.",
+      "minimum_accuracy_improvement": 0.002,
+      "maximum_coverage_loss": 0.05,
+      "validation_with_margin": {
+        "coverage": 0.9302478902953587,
+        "accepted_accuracy": 0.9929128277817151,
+        "incorrect_auto_assignments": 50
+      }
+    },
+    "calibration_artifact": "artifacts/models/calibration.json",
+    "test_data_used": false,
+    "policy_frozen_before_test_load": true,
+    "validation_operating_point": {
+      "total_products": 7584,
+      "automatically_accepted_products": 7055,
+      "manual_review_products": 529,
+      "coverage": 0.9302478902953587,
+      "abstention_rate": 0.06975210970464135,
+      "accepted_accuracy": 0.9929128277817151,
+      "incorrect_auto_assignments": 50,
+      "accepted_error_rate": 0.007087172218284904,
+      "rejected_accuracy": 0.8090737240075614,
+      "rejected_error_rate": 0.19092627599243855,
+      "rejected_incorrect_predictions": 101
+    },
+    "test_operating_point": {
+      "total_products": 15168,
+      "automatically_accepted_products": 14162,
+      "manual_review_products": 1006,
+      "coverage": 0.9336761603375527,
+      "abstention_rate": 0.06632383966244726,
+      "accepted_accuracy": 0.9910323400649625,
+      "incorrect_auto_assignments": 127,
+      "accepted_error_rate": 0.008967659935037424,
+      "rejected_accuracy": 0.7793240556660039,
+      "rejected_error_rate": 0.220675944333996,
+      "rejected_incorrect_predictions": 222
+    }
+  },
+  "dataset": {
+    "train_rows": 70789,
+    "validation_rows": 15168,
+    "calibration_rows": 7584,
+    "threshold_selection_rows": 7584,
+    "test_rows": 15168,
+    "number_of_categories": 10,
+    "embedding_dimension": 384
+  },
+  "class_imbalance_analysis": {
+    "pearson_log_training_support_vs_test_f1": 0.010565596183847736,
+    "spearman_training_support_vs_test_f1": -0.10303030303030303,
+    "interpretation": "Positive values indicate that categories with more training examples tended to have higher test F1; with only ten categories, this is a descriptive association rather than a causal estimate."
+  },
+  "top_confusions": [
+    {
+      "true_label": 6,
+      "true_category": 1049,
+      "predicted_label": 3,
+      "predicted_category": 5,
+      "count": 201,
+      "average_confidence": 0.8040106351024593,
+      "percentage_of_errors": 57.59312320916906,
+      "percentage_of_true_category": 7.055107055107055
+    },
+    {
+      "true_label": 3,
+      "true_category": 5,
+      "predicted_label": 6,
+      "predicted_category": 1049,
+      "count": 103,
+      "average_confidence": 0.7759203731920381,
+      "percentage_of_errors": 29.512893982808023,
+      "percentage_of_true_category": 1.0405091423376098
+    },
+    {
+      "true_label": 6,
+      "true_category": 1049,
+      "predicted_label": 8,
+      "predicted_category": 1313,
+      "count": 8,
+      "average_confidence": 0.8718653026767413,
+      "percentage_of_errors": 2.292263610315186,
+      "percentage_of_true_category": 0.2808002808002808
+    },
+    {
+      "true_label": 8,
+      "true_category": 1313,
+      "predicted_label": 6,
+      "predicted_category": 1049,
+      "count": 8,
+      "average_confidence": 0.7714501814911757,
+      "percentage_of_errors": 2.292263610315186,
+      "percentage_of_true_category": 0.6056018168054504
+    },
+    {
+      "true_label": 0,
+      "true_category": 0,
+      "predicted_label": 3,
+      "predicted_category": 5,
+      "count": 4,
+      "average_confidence": 0.5168609172741885,
+      "percentage_of_errors": 1.146131805157593,
+      "percentage_of_true_category": 0.8968609865470852
+    },
+    {
+      "true_label": 0,
+      "true_category": 0,
+      "predicted_label": 8,
+      "predicted_category": 1313,
+      "count": 3,
+      "average_confidence": 0.6191831716019559,
+      "percentage_of_errors": 0.8595988538681948,
+      "percentage_of_true_category": 0.672645739910314
+    },
+    {
+      "true_label": 4,
+      "true_category": 7,
+      "predicted_label": 1,
+      "predicted_category": 1,
+      "count": 2,
+      "average_confidence": 0.7859934068397254,
+      "percentage_of_errors": 0.5730659025787965,
+      "percentage_of_true_category": 5.0
+    },
+    {
+      "true_label": 1,
+      "true_category": 1,
+      "predicted_label": 3,
+      "predicted_category": 5,
+      "count": 2,
+      "average_confidence": 0.7832218681484824,
+      "percentage_of_errors": 0.5730659025787965,
+      "percentage_of_true_category": 0.7490636704119851
+    },
+    {
+      "true_label": 3,
+      "true_category": 5,
+      "predicted_label": 8,
+      "predicted_category": 1313,
+      "count": 2,
+      "average_confidence": 0.623706458714771,
+      "percentage_of_errors": 0.5730659025787965,
+      "percentage_of_true_category": 0.02020406101626427
+    },
+    {
+      "true_label": 8,
+      "true_category": 1313,
+      "predicted_label": 0,
+      "predicted_category": 0,
+      "count": 2,
+      "average_confidence": 0.5898496787046982,
+      "percentage_of_errors": 0.5730659025787965,
+      "percentage_of_true_category": 0.1514004542013626
+    }
+  ],
+  "top_failure_modes": [
+    {
+      "rank": 1,
+      "failure_mode": "Gender-coded apparel boundary confusion between categories 5 and 1049",
+      "affected_test_examples": 304,
+      "percentage_of_all_errors": 87.10601719197707,
+      "categories_involved": [
+        5,
+        1049
+      ],
+      "average_confidence": 0.7944932108367574,
+      "directional_confusions": [
+        {
+          "true_category": 1049,
+          "predicted_category": 5,
+          "count": 201,
+          "average_confidence": 0.8040106351024593,
+          "female_cue_count": 138,
+          "male_cue_count": 75
+        },
+        {
+          "true_category": 5,
+          "predicted_category": 1049,
+          "count": 103,
+          "average_confidence": 0.7759203731920381,
+          "female_cue_count": 67,
+          "male_cue_count": 23
+        }
+      ],
+      "gender_cue_statistics_for_correct_predictions": {
+        "5": {
+          "correct_prediction_count": 9792,
+          "correct_predictions_with_male_cue": 8337,
+          "correct_predictions_with_female_cue": 1090
+        },
+        "1049": {
+          "correct_prediction_count": 2638,
+          "correct_predictions_with_male_cue": 53,
+          "correct_predictions_with_female_cue": 2429
+        }
+      },
+      "evidence_summary": "The two directions account for 304 errors. Correct predictions show different dominant gender cues (category 5: male cues in 8337/9792 correct predictions (85.1%); category 1049: female cues in 2429/2638 correct predictions (92.1%)), yet the errors contain cross-gender, unisex, and apparently inconsistent labels.",
+      "representative_products": [
+        "Punisher by Free Authority Men's Printed Regular Fit T-Shirt (MK1FMT1378A_Black Jaspe_Large)",
+        "FLEXIMAA Men's Slim Fit T-Shirt (prwbluesmile-xxl_Turquoise Blue_XX-Large)",
+        "Vfashion Women's T-Shirt"
+      ],
+      "likely_cause": "The observed category boundary is strongly associated with gender cues, but unisex/couple listings and listings whose label conflicts with an explicit gender cue make the boundary partly ambiguous and likely noisy.",
+      "proposed_improvement": "Audit gender-inconsistent labels and collect verified contrastive examples specifically at the 5 vs 1049 boundary; add a structured target-gender attribute with an explicit unisex/mixed option."
+    },
+    {
+      "rank": 2,
+      "failure_mode": "Very short and very long/noisy listings have elevated error risk",
+      "affected_test_examples": 134,
+      "extreme_length_products": 3455,
+      "extreme_length_error_rate": 0.03878437047756874,
+      "middle_length_error_rate": 0.018355673183642108,
+      "error_rate_ratio": 2.1129364251337797,
+      "short_listing_statistics": {
+        "products": 493,
+        "errors": 19,
+        "error_rate": 0.038539553752535496
+      },
+      "long_listing_statistics": {
+        "products": 2962,
+        "errors": 115,
+        "error_rate": 0.03882511816340311
+      },
+      "categories_involved": [
+        1,
+        5,
+        7,
+        9,
+        1049,
+        1053,
+        1313
+      ],
+      "evidence_summary": "Short listings: 493 products, 19 errors, 3.85% error rate. Long listings: 2962 products, 115 errors, 3.88% error rate, versus 1.84% for middle-length listings.",
+      "representative_products": [
+        "OFF LIMITS Women Basic Rn L Tee",
+        "adidas Originals Festivo Tee Black SM",
+        "Adima Unisex Cotton Couple Raglan T-shirt (Black and Grey ; Small)",
+        "Lavany Flannel Sleepwear Women Thicken Warm Plush Kimono Bathrobe Lace-up Pajamas Gray"
+      ],
+      "likely_cause": "Very short listings lack category-bearing context, while very long listings often contain boilerplate/noise and may lose tail content at the encoder's fixed maximum sequence length.",
+      "proposed_improvement": "Require concise category-bearing fields for sparse listings; strip HTML and repeated marketing boilerplate from long listings, and put structured discriminating attributes before free-form text."
+    },
+    {
+      "rank": 3,
+      "failure_mode": "Residual high-confidence errors evade the global safeguard",
+      "affected_test_examples": 127,
+      "percentage_of_all_errors": 36.38968481375358,
+      "average_confidence": 0.9582238162388541,
+      "maximum_confidence": 0.9997626247338236,
+      "leading_category_pairs": [
+        {
+          "true_category": 1049,
+          "predicted_category": 5,
+          "count": 82
+        },
+        {
+          "true_category": 5,
+          "predicted_category": 1049,
+          "count": 31
+        },
+        {
+          "true_category": 1049,
+          "predicted_category": 1313,
+          "count": 6
+        }
+      ],
+      "evidence_summary": "These errors passed both the probability and margin gates, so a global uncertainty rule cannot identify them from confidence alone.",
+      "representative_products": [
+        "Punisher by Free Authority Men's Printed Regular Fit T-Shirt (MK1FMT1378A_Black Jaspe_Large)",
+        "FLEXIMAA Men's Slim Fit T-Shirt (prwbluesmile-xxl_Turquoise Blue_XX-Large)",
+        "Vfashion Women's T-Shirt"
+      ],
+      "likely_cause": "A global confidence threshold cannot detect every taxonomy ambiguity, label inconsistency, or strong but misleading lexical cue.",
+      "proposed_improvement": "Audit the highest-confidence errors and introduce targeted category-pair review rules or required structured attributes for recurring risky boundaries; monitor this error slice after deployment."
+    }
+  ],
+  "high_confidence_errors": {
+    "count": 127,
+    "automatic_assignment_errors": 127,
+    "top_20_inspected_in_report_file": true
+  },
+  "evaluation_integrity": {
+    "test_loaded_after_policy_saved": true,
+    "test_predictions_generated_after_policy_frozen": true,
+    "test_based_tuning_performed": false,
+    "model_retrained": false,
+    "embeddings_regenerated": false,
+    "transformer_loaded": false,
+    "cpu_only": true
+  },
+  "figure_paths": [
+    "reports/final_evaluation/figures/validation_reliability.png",
+    "reports/final_evaluation/figures/threshold_vs_coverage.png",
+    "reports/final_evaluation/figures/threshold_vs_accepted_accuracy.png",
+    "reports/final_evaluation/figures/training_support_vs_test_f1.png",
+    "reports/final_evaluation/figures/test_confusion_matrix_normalized.png",
+    "reports/final_evaluation/figures/confidence_correct_vs_incorrect.png"
+  ]
+}

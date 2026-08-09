@@ -1,0 +1,46 @@
+{
+  "creation_timestamp_utc": "2026-08-09T20:23:40.422701+00:00",
+  "confidence_source": "native_predict_proba",
+  "confidence_threshold": 0.81,
+  "use_margin_threshold": true,
+  "margin_threshold": 0.76,
+  "accepted_decision": "AUTO_ACCEPT",
+  "rejected_decision": "MANUAL_REVIEW",
+  "selection_source": "validation_threshold_selection_subset",
+  "selection_criterion": "lowest threshold reaching the validation-derived accepted-accuracy target while retaining minimum useful coverage",
+  "operating_target": {
+    "accepted_accuracy": 0.99,
+    "minimum_coverage": 0.8,
+    "rationale": "Chosen after inspecting the validation confidence-risk curve: 99% accepted accuracy was attainable while preserving more than 95% automation coverage."
+  },
+  "validation_probability_only_operating_point": {
+    "confidence_threshold": 0.81,
+    "coverage": 0.9553006329113924,
+    "abstention_rate": 0.0446993670886076,
+    "accepted_accuracy": 0.9903381642512077,
+    "accepted_macro_f1": 0.991224670171085,
+    "accepted_products": 7245,
+    "manual_review_products": 339,
+    "incorrect_auto_assignments": 70,
+    "target_accepted_accuracy": 0.99,
+    "minimum_meaningful_coverage": 0.8,
+    "target_met": true,
+    "selection_criterion": "lowest threshold reaching the validation-derived accepted-accuracy target while retaining minimum useful coverage"
+  },
+  "margin_decision_reason": "The lowest qualifying validation margin improved accepted accuracy by at least 0.2 percentage points with no more than 5 percentage points of coverage loss.",
+  "margin_validation_analysis": {
+    "use_margin_threshold": true,
+    "margin_threshold": 0.76,
+    "decision_reason": "The lowest qualifying validation margin improved accepted accuracy by at least 0.2 percentage points with no more than 5 percentage points of coverage loss.",
+    "minimum_accuracy_improvement": 0.002,
+    "maximum_coverage_loss": 0.05,
+    "validation_with_margin": {
+      "coverage": 0.9302478902953587,
+      "accepted_accuracy": 0.9929128277817151,
+      "incorrect_auto_assignments": 50
+    }
+  },
+  "calibration_artifact": "artifacts/models/calibration.json",
+  "test_data_used": false,
+  "policy_frozen_before_test_load": true
+}
