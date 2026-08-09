@@ -3,8 +3,8 @@
 This project prepares product-listing text for a multiclass category classifier.
 The current implementation covers exploratory analysis, conservative cleaning,
 field-marked model-text construction, deterministic label encoding, and
-train/validation/test splitting. Embeddings and classifier training are not yet
-implemented.
+train/validation/test splitting. It also generates reusable dense embeddings with
+a frozen pretrained Sentence Transformer. Classifier training is not yet implemented.
 
 ## Project structure
 
@@ -14,7 +14,8 @@ implemented.
 ├── data_analysis/                   # EDA report and cleaned dataset
 ├── data/
 │   ├── processed/                   # Prepared full dataset, labels, preparation report
-│   └── splits/                      # Train, validation, and test CSV files
+│   ├── splits/                      # Train, validation, and test CSV files
+│   └── embeddings/                  # Aligned embedding and label NumPy arrays
 ├── src/product_classifier/
 │   ├── config.py                    # Central paths, columns, seed, and split fractions
 │   ├── data/
@@ -22,10 +23,14 @@ implemented.
 │   │   ├── cleaning.py              # Text, category, duplicate, and conflict cleaning
 │   │   ├── text.py                  # Product keys and field-marked model text
 │   │   └── splitting.py             # Validation, labels, splits, and leakage checks
+│   ├── embeddings/encoder.py        # Frozen CPU Sentence Transformer encoder
 │   └── utils/io.py                  # Dataset discovery and JSON/file utilities
 ├── scripts/
 │   ├── run_data_analysis.py         # Raw data → cleaned data workflow
-│   └── prepare_model_data.py        # Cleaned data → modeling splits workflow
+│   ├── prepare_model_data.py        # Cleaned data → modeling splits workflow
+│   ├── generate_embeddings.py       # Existing splits → normalized embeddings
+│   └── install_dependencies.sh      # CPU-only PyTorch/environment setup
+├── requirements.txt                 # Non-Torch Python dependencies
 └── data_exploration_cleaning.py     # Backward-compatible stage-one entry point
 ```
 
@@ -45,6 +50,12 @@ Cleaned dataset
 Model-data preparation
     ↓
 Train / validation / test datasets
+    ↓
+Frozen pretrained all-MiniLM-L6-v2
+    ↓
+CPU embedding generation
+    ↓
+Dense normalized embeddings
 ```
 
 The split is deterministic (`random_seed = 42`) and targets 70% training, 15%
@@ -53,6 +64,28 @@ are asserted not to overlap between splits. Categories too small for reliable
 three-way stratification are retained in training and documented rather than
 dropped.
 
+The representation stage uses the pretrained
+`sentence-transformers/all-MiniLM-L6-v2` model strictly as a frozen feature
+extractor. It encodes the existing `model_text` values in their established split
+order, normalizes each vector, and saves `.npy` matrices under `data/embeddings/`.
+No fine-tuning, gradient updates, classifier training, GPU execution, or CUDA
+support is included. A later supervised classifier will consume these saved
+features without recomputing them.
+
+## CPU-only installation
+
+Install dependencies from the project root with:
+
+```bash
+bash scripts/install_dependencies.sh
+```
+
+The installer first installs PyTorch from the official CPU wheel index, then
+installs the non-Torch dependencies from `requirements.txt`, and finally rejects
+CUDA-enabled Torch builds or installed NVIDIA runtime packages. `torch` is
+intentionally absent from `requirements.txt` so the explicit CPU build is not
+replaced by an unconstrained installation.
+
 ## Commands
 
 Run from the project root:
@@ -60,6 +93,14 @@ Run from the project root:
 ```bash
 python scripts/run_data_analysis.py
 python scripts/prepare_model_data.py
+python scripts/generate_embeddings.py
+```
+
+Embedding artifacts are not silently overwritten. To intentionally regenerate
+them, run:
+
+```bash
+python scripts/generate_embeddings.py --force
 ```
 
 Use `python3` instead when the environment does not provide a `python` alias.
