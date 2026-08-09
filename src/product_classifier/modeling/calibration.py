@@ -28,6 +28,34 @@ def apply_temperature(scores: np.ndarray, temperature: float) -> np.ndarray:
     return softmax(np.asarray(scores, dtype=np.float64) / temperature)
 
 
+def apply_saved_calibration(
+    classifier: Any,
+    features: np.ndarray,
+    raw_probabilities: np.ndarray,
+    artifact: dict[str, Any],
+) -> np.ndarray:
+    """Apply exactly the persisted calibration decision used during evaluation."""
+
+    raw = np.asarray(raw_probabilities, dtype=np.float64)
+    if raw.ndim != 2:
+        raise ValueError("Raw classifier probabilities must be a matrix.")
+    if not artifact.get("applied"):
+        if artifact.get("method") != "none_native_predict_proba":
+            raise ValueError("Unsupported persisted no-calibration method.")
+        if not np.isclose(float(artifact.get("temperature", 1.0)), 1.0):
+            raise ValueError("A no-calibration artifact must use temperature 1.0.")
+        return raw
+
+    if artifact.get("method") != "temperature_scaling":
+        raise ValueError(f"Unsupported calibration method: {artifact.get('method')!r}")
+    if not hasattr(classifier, "decision_function"):
+        raise TypeError("Temperature scaling requires classifier decision logits.")
+    scores = np.asarray(classifier.decision_function(features), dtype=np.float64)
+    if scores.shape != raw.shape:
+        raise ValueError("Classifier logits and raw probabilities differ in shape.")
+    return apply_temperature(scores, float(artifact["temperature"]))
+
+
 def _temperature_nll(
     log_temperature: float,
     scores: np.ndarray,

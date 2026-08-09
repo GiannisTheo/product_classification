@@ -57,12 +57,19 @@ def validate_cpu_only_environment() -> dict[str, Any]:
     }
 
 
-def load_encoder(model_name: str = EMBEDDING_MODEL_NAME) -> Any:
-    """Load a pretrained Sentence Transformer on CPU and freeze every parameter."""
+def load_encoder(
+    model_name: str = EMBEDDING_MODEL_NAME,
+    revision: str | None = None,
+) -> Any:
+    """Load an optionally revision-pinned Sentence Transformer on CPU and freeze it."""
 
     _, sentence_transformer = _import_embedding_dependencies()
     validate_cpu_only_environment()
-    model = sentence_transformer(model_name, device=EMBEDDING_DEVICE)
+    model = sentence_transformer(
+        model_name,
+        device=EMBEDDING_DEVICE,
+        revision=revision,
+    )
     model.eval()
     for parameter in model.parameters():
         parameter.requires_grad_(False)
