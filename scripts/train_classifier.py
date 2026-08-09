@@ -29,7 +29,6 @@ from product_classifier.config import (
     MODEL_SELECTION_METRIC,
     MODEL_SELECTION_PATH,
     MODEL_SELECTION_REPORT_DIRECTORY,
-    PROJECT_ROOT,
     RANDOM_SEED,
     TARGET_COLUMN,
     VALIDATION_CATEGORY_PERFORMANCE_PATH,
@@ -55,11 +54,11 @@ from product_classifier.modeling.training import (
     fit_candidate,
     load_and_validate_modeling_inputs,
 )
-from product_classifier.utils.io import require_nonempty_file, save_json
-
-
-def relative_path(path: Path) -> str:
-    return str(path.relative_to(PROJECT_ROOT))
+from product_classifier.utils.io import (
+    project_relative_path,
+    require_nonempty_file,
+    save_json,
+)
 
 
 def load_validation_metadata(
@@ -256,8 +255,8 @@ def print_summary(
     print("Test set used:")
     print("NO")
     print()
-    print(f"Saved model: {relative_path(CLASSIFIER_PATH)}")
-    print(f"Reports: {relative_path(MODEL_SELECTION_REPORT_DIRECTORY)}/")
+    print(f"Saved model: {project_relative_path(CLASSIFIER_PATH)}")
+    print(f"Reports: {project_relative_path(MODEL_SELECTION_REPORT_DIRECTORY)}/")
 
 
 def main() -> None:
@@ -429,7 +428,7 @@ def main() -> None:
         "embedding_model_revision": embedding_metadata.get("model_revision"),
         "embedding_dimension": int(embedding_metadata["embedding_dimension"]),
         "embedding_normalized": bool(embedding_metadata["normalized_embeddings"]),
-        "label_mapping_path": relative_path(LABEL_MAPPING_PATH),
+        "label_mapping_path": project_relative_path(LABEL_MAPPING_PATH),
         "random_seed": RANDOM_SEED,
         "training": {
             "train_rows": int(len(train_features)),
@@ -441,7 +440,7 @@ def main() -> None:
         "probability_output": {
             "available": validation_probabilities is not None,
             "validation_probabilities_path": (
-                relative_path(VALIDATION_PROBABILITIES_PATH)
+                project_relative_path(VALIDATION_PROBABILITIES_PATH)
                 if validation_probabilities is not None
                 else None
             ),
@@ -452,7 +451,7 @@ def main() -> None:
         "reload_validation_predictions_identical": reload_prediction_match,
         "test_evaluated": False,
         "transformer_loaded_during_training": False,
-        "classifier_artifact_path": relative_path(CLASSIFIER_PATH),
+        "classifier_artifact_path": project_relative_path(CLASSIFIER_PATH),
     }
     save_json(classifier_metadata, CLASSIFIER_METADATA_PATH)
 

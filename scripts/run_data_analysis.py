@@ -18,10 +18,12 @@ import pandas as pd
 
 from product_classifier.config import (
     ANALYSIS_REPORT_PATH,
+    ARTIFACTS_DIRECTORY,
     CLEANED_DATASET_PATH,
     DATA_ANALYSIS_DIRECTORY,
     GENERATED_DATA_DIRECTORY,
     PROJECT_ROOT,
+    REPORTS_DIRECTORY,
     TARGET_COLUMN,
 )
 from product_classifier.data.analysis import (
@@ -93,7 +95,17 @@ def main() -> None:
     DATA_ANALYSIS_DIRECTORY.mkdir(parents=True, exist_ok=True)
     source_path, discovery = identify_dataset(
         PROJECT_ROOT,
-        excluded_directories=(DATA_ANALYSIS_DIRECTORY, GENERATED_DATA_DIRECTORY),
+        excluded_directories=(
+            DATA_ANALYSIS_DIRECTORY,
+            GENERATED_DATA_DIRECTORY,
+            ARTIFACTS_DIRECTORY,
+            REPORTS_DIRECTORY,
+            PROJECT_ROOT / ".git",
+            PROJECT_ROOT / ".venv",
+            PROJECT_ROOT / ".pytest_cache",
+            PROJECT_ROOT / ".agents",
+            PROJECT_ROOT / ".codex",
+        ),
     )
     loaded = load_dataset(source_path)
     original_columns = loaded.columns.astype(str).tolist()

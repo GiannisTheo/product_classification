@@ -33,7 +33,7 @@ class PrettyJSONResponse(JSONResponse):
         ).encode("utf-8")
 
 
-def _get_predictor(request: Request) -> ProductCategoryPredictor:
+async def _get_predictor(request: Request) -> ProductCategoryPredictor:
     predictor = getattr(request.app.state, "predictor", None)
     if predictor is None:
         raise HTTPException(
@@ -82,7 +82,7 @@ def create_app(
         summary="Check inference readiness",
         description="Confirms that both production models were loaded on CPU.",
     )
-    def health(
+    async def health(
         predictor: ProductCategoryPredictor = Depends(_get_predictor),
     ) -> HealthResponse:
         return HealthResponse.model_validate(predictor.health())
@@ -93,7 +93,7 @@ def create_app(
         summary="Inspect safe model metadata",
         description="Returns concise model and safeguard metadata without local paths.",
     )
-    def model_info(
+    async def model_info(
         predictor: ProductCategoryPredictor = Depends(_get_predictor),
     ) -> ModelInfoResponse:
         return ModelInfoResponse.model_validate(predictor.model_info())
@@ -107,7 +107,7 @@ def create_app(
             "the model output separately as suggested_category."
         ),
     )
-    def predict(
+    async def predict(
         product: ProductInput,
         predictor: ProductCategoryPredictor = Depends(_get_predictor),
     ) -> PredictionResult:
@@ -132,7 +132,7 @@ def create_app(
             "one safeguard-aware result per product."
         ),
     )
-    def predict_batch(
+    async def predict_batch(
         request: BatchPredictionRequest,
         predictor: ProductCategoryPredictor = Depends(_get_predictor),
     ) -> BatchPredictionResponse:

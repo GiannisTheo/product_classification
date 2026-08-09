@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import re
@@ -12,7 +13,7 @@ from typing import Any, Iterable
 import numpy as np
 import pandas as pd
 
-from product_classifier.config import TARGET_COLUMN
+from product_classifier.config import PROJECT_ROOT, TARGET_COLUMN
 
 
 SUPPORTED_DATASET_SUFFIXES = {".csv", ".tsv", ".parquet", ".json", ".jsonl"}
@@ -34,6 +35,22 @@ COLUMN_ALIASES = {
     "product_category": TARGET_COLUMN,
     "target": TARGET_COLUMN,
 }
+
+
+def project_relative_path(path: Path) -> str:
+    """Return a stable repository-relative path for metadata and messages."""
+
+    return str(path.relative_to(PROJECT_ROOT))
+
+
+def sha256_file(path: Path) -> str:
+    """Calculate a file hash without loading the whole file into memory."""
+
+    digest = hashlib.sha256()
+    with path.open("rb") as input_file:
+        for chunk in iter(lambda: input_file.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 def normalized_column_name(column: Any) -> str:

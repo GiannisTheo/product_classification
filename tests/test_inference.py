@@ -7,6 +7,7 @@ import pandas as pd
 
 from product_classifier.config import (
     DECISION_POLICY_PATH,
+    LABEL_MAPPING_PATH,
     MAX_INFERENCE_BATCH_SIZE,
     VALIDATION_EMBEDDINGS_PATH,
     VALIDATION_SPLIT_PATH,
@@ -24,6 +25,24 @@ from product_classifier.utils.io import load_json
 
 
 PRODUCT_FIELDS = ["product_name", "product_description", "features", "brand"]
+
+
+def test_category_mapping_is_reversible() -> None:
+    mapping = load_json(LABEL_MAPPING_PATH)
+    category_to_label = {
+        int(category): int(label)
+        for category, label in mapping["category_to_label"].items()
+    }
+    label_to_category = {
+        int(label): int(category)
+        for label, category in mapping["label_to_category"].items()
+    }
+
+    assert len(category_to_label) == len(label_to_category) == mapping["number_of_labels"]
+    assert all(
+        label_to_category[label] == category
+        for category, label in category_to_label.items()
+    )
 
 
 def test_text_builder_matches_offline_representation() -> None:

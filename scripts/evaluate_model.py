@@ -3,7 +3,6 @@
 
 from __future__ import annotations
 
-import hashlib
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -38,7 +37,6 @@ from product_classifier.config import (
     MANUAL_REVIEW_EXAMPLES_PATH,
     MARGIN_ANALYSIS_PATH,
     MODEL_SELECTION_PATH,
-    PROJECT_ROOT,
     TARGET_COLUMN,
     TEST_CATEGORY_PERFORMANCE_PATH,
     TEST_CONFUSION_MATRIX_PATH,
@@ -90,7 +88,13 @@ from product_classifier.modeling.uncertainty import (
     select_margin_policy,
     threshold_analysis,
 )
-from product_classifier.utils.io import load_json, require_nonempty_file, save_json
+from product_classifier.utils.io import (
+    load_json,
+    project_relative_path,
+    require_nonempty_file,
+    save_json,
+    sha256_file,
+)
 
 
 CALIBRATION_FRACTION = 0.50
@@ -108,18 +112,6 @@ REQUIRED_PRODUCT_COLUMNS = [
     LABEL_COLUMN,
     "model_text",
 ]
-
-
-def relative_path(path: Path) -> str:
-    return str(path.relative_to(PROJECT_ROOT))
-
-
-def sha256_file(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as input_file:
-        for chunk in iter(lambda: input_file.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 def _require_paths(paths: list[Path]) -> None:
@@ -451,7 +443,7 @@ def freeze_validation_policy(inputs: dict[str, Any]) -> dict[str, Any]:
         "validation_probability_only_operating_point": probability_policy,
         "margin_decision_reason": margin_policy["decision_reason"],
         "margin_validation_analysis": margin_policy,
-        "calibration_artifact": relative_path(CALIBRATION_ARTIFACT_PATH),
+        "calibration_artifact": project_relative_path(CALIBRATION_ARTIFACT_PATH),
         "test_data_used": False,
         "policy_frozen_before_test_load": True,
     }
@@ -730,7 +722,7 @@ def save_final_outputs(
             "transformer_loaded": False,
             "cpu_only": True,
         },
-        "figure_paths": [relative_path(path) for path in figures],
+        "figure_paths": [project_relative_path(path) for path in figures],
     }
     save_json(final_metrics, FINAL_METRICS_PATH)
     report = build_analysis_report(
@@ -836,7 +828,7 @@ def print_summary(final_metrics: dict[str, Any]) -> None:
     print("Evaluated once after policy selection")
     print()
     print("Reports saved to:")
-    print(f"{relative_path(FINAL_EVALUATION_REPORT_DIRECTORY)}/")
+    print(f"{project_relative_path(FINAL_EVALUATION_REPORT_DIRECTORY)}/")
 
 
 def main() -> None:

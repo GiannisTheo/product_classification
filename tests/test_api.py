@@ -2,8 +2,13 @@
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+import anyio
+import httpx
 import pandas as pd
-from fastapi.testclient import TestClient
+from fastapi import FastAPI
 
 from product_classifier.api.app import create_app
 from product_classifier.config import (
@@ -17,6 +22,18 @@ from product_classifier.inference.predictor import ProductCategoryPredictor
 PRODUCT_FIELDS = ["product_name", "product_description", "features", "brand"]
 
 
+@asynccontextmanager
+async def api_client(app: FastAPI) -> AsyncIterator[httpx.AsyncClient]:
+    """Exercise the ASGI app and its lifespan without opening a network socket."""
+
+    async with app.router.lifespan_context(app):
+        transport = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(
+            transport=transport, base_url="http://testserver"
+        ) as client:
+            yield client
+
+
 def test_health_model_info_and_single_startup_load(
     predictor: ProductCategoryPredictor,
 ) -> None:
@@ -28,10 +45,17 @@ def test_health_model_info_and_single_startup_load(
         return predictor
 
     app = create_app(loader)
-    with TestClient(app) as client:
-        first = client.get("/health")
-        second = client.get("/health")
-        info = client.get("/model-info")
+    async def request_endpoints():
+        async with api_client(app) as client:
+            return (
+                await client.get("/health"),
+                await client.get("/health"),
+                await client.get("/model-info"),
+                await client.get("/docs"),
+                await client.get("/openapi.json"),
+            )
+
+    first, second, info, docs, openapi = anyio.run(request_endpoints)
     assert load_count == 1
     assert first.status_code == second.status_code == 200
     assert first.json() == {
@@ -46,6 +70,10 @@ def test_health_model_info_and_single_startup_load(
     assert info.json()["number_of_categories"] == 10
     assert info.json()["device"] == "cpu"
     assert "path" not in info.text.lower()
+    assert docs.status_code == 200
+    assert "Product Category Classification API" in docs.text
+    assert openapi.status_code == 200
+    assert "/predict" in openapi.json()["paths"]
 
 
 def test_api_prediction_and_manual_review_semantics(
@@ -67,9 +95,14 @@ def test_api_prediction_and_manual_review_semantics(
     product = validation.iloc[row_index][PRODUCT_FIELDS].to_dict()
 
     app = create_app(lambda: predictor)
-    with TestClient(app) as client:
-        response = client.post("/predict", json=product)
+    async def request_prediction():
+        async with api_client(app) as client:
+            return await client.post("/predict", json=product)
+
+    response = anyio.run(request_prediction)
     assert response.status_code == 200
+    assert response.text.startswith("{\n  \"predicted_category\"")
+    assert response.text.endswith("\n")
     body = response.json()
     assert body["decision"] == "MANUAL_REVIEW"
     assert body["requires_review"] is True
@@ -98,12 +131,19 @@ def test_api_batch_preserves_order_and_is_bounded(
     ]
     expected = predictor.predict_products(products)
     app = create_app(lambda: predictor)
-    with TestClient(app) as client:
-        response = client.post("/predict/batch", json={"products": products})
-        oversized = client.post(
-            "/predict/batch",
-            json={"products": [products[0]] * (MAX_INFERENCE_BATCH_SIZE + 1)},
-        )
+    async def request_batch():
+        async with api_client(app) as client:
+            return (
+                await client.post("/predict/batch", json={"products": products}),
+                await client.post(
+                    "/predict/batch",
+                    json={
+                        "products": [products[0]] * (MAX_INFERENCE_BATCH_SIZE + 1)
+                    },
+                ),
+            )
+
+    response, oversized = anyio.run(request_batch)
     assert response.status_code == 200
     body = response.json()["predictions"]
     assert [item["suggested_category"] for item in body] == [
@@ -122,6 +162,12 @@ def test_api_rejects_malformed_products(
         {"product_name": 123},
         {"product_name": "Valid", "unexpected_field": "not accepted"},
     ]
-    with TestClient(app) as client:
-        responses = [client.post("/predict", json=payload) for payload in invalid_payloads]
+    async def request_invalid_products():
+        async with api_client(app) as client:
+            return [
+                await client.post("/predict", json=payload)
+                for payload in invalid_payloads
+            ]
+
+    responses = anyio.run(request_invalid_products)
     assert all(response.status_code == 422 for response in responses)

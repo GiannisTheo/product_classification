@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import sys
 import time
 from datetime import datetime, timezone
@@ -48,7 +47,7 @@ from product_classifier.embeddings.encoder import (
     load_encoder,
     validate_cpu_only_environment,
 )
-from product_classifier.utils.io import require_nonempty_file, save_json
+from product_classifier.utils.io import require_nonempty_file, save_json, sha256_file
 
 
 SPLIT_ARTIFACTS = (
@@ -90,16 +89,6 @@ def parse_args() -> argparse.Namespace:
         help="Intentionally overwrite existing embedding artifacts.",
     )
     return parser.parse_args()
-
-
-def sha256_file(path: Path) -> str:
-    """Calculate a file hash without loading the whole file into memory."""
-
-    digest = hashlib.sha256()
-    with path.open("rb") as input_file:
-        for chunk in iter(lambda: input_file.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 def refuse_accidental_overwrite(force: bool) -> None:
