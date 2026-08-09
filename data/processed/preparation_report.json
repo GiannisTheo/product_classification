@@ -1,0 +1,361 @@
+{
+  "report_metadata": {
+    "generated_at_utc": "2026-08-09T13:27:08.351328+00:00",
+    "script": "scripts/prepare_model_data.py",
+    "pandas_version": "2.3.3",
+    "numpy_version": "2.2.6"
+  },
+  "dataset": {
+    "source": "data_analysis/cleaned_dataset.csv",
+    "total_rows": 101125,
+    "number_of_categories": 10,
+    "columns": [
+      "product_name",
+      "product_description",
+      "features",
+      "brand",
+      "category",
+      "label",
+      "model_text"
+    ],
+    "category_counts": {
+      "5": 65991,
+      "1049": 18997,
+      "1313": 8811,
+      "0": 2975,
+      "1": 1782,
+      "1053": 954,
+      "9": 704,
+      "3": 333,
+      "1842": 309,
+      "7": 269
+    },
+    "source_validation": {
+      "required_columns_present": true,
+      "missing_target_rows": 0,
+      "category_dtype": "int64",
+      "integer_category_ids_verified": true,
+      "exact_duplicate_rows": 0,
+      "duplicate_normalized_product_key_rows": 0,
+      "empty_product_content_rows": 0,
+      "analysis_report_row_count_match": true,
+      "analysis_report_category_count_match": true,
+      "analysis_report_category_distribution_match": true,
+      "passed": true
+    }
+  },
+  "text_preparation": {
+    "model_text_column": "model_text",
+    "text_fields_used": [
+      "product_name",
+      "brand",
+      "product_description",
+      "features"
+    ],
+    "field_markers": {
+      "product_name": "[PRODUCT_NAME]",
+      "brand": "[BRAND]",
+      "product_description": "[DESCRIPTION]",
+      "features": "[FEATURES]"
+    },
+    "preprocessing": "Missing-safe field concatenation only; case and punctuation preserved; no stemming, lemmatization, stop-word removal, or TF-IDF processing.",
+    "missing_model_text_rows": 0,
+    "empty_model_text_rows": 0,
+    "unique_model_text_values": 101125,
+    "passed": true,
+    "model_text_word_count": {
+      "count": 101125,
+      "min": 6.0,
+      "max": 6688.0,
+      "mean": 111.80018788627936,
+      "standard_deviation": 115.7061494631088,
+      "25th_percentile": 35.0,
+      "median": 69.0,
+      "75th_percentile": 144.0,
+      "95th_percentile": 353.0,
+      "99th_percentile": 533.0
+    }
+  },
+  "label_mapping": {
+    "number_of_labels": 10,
+    "path": "data/processed/label_mapping.json",
+    "mapping_policy": "Original integer category IDs sorted ascending, then enumerated from 0."
+  },
+  "split_configuration": {
+    "random_seed": 42,
+    "train_fraction": 0.7,
+    "validation_fraction": 0.15,
+    "test_fraction": 0.15,
+    "algorithm": "Deterministic per-category shuffle and largest-remainder allocation; evaluation-split remainder ties alternate by sorted category position.",
+    "rare_category_policy": "Categories below the safe three-way threshold remain entirely in train.",
+    "category_allocations": [
+      {
+        "category": 0,
+        "total": 2975,
+        "train": 2083,
+        "validation": 446,
+        "test": 446,
+        "handling": "standard_deterministic_stratification"
+      },
+      {
+        "category": 1,
+        "total": 1782,
+        "train": 1248,
+        "validation": 267,
+        "test": 267,
+        "handling": "standard_deterministic_stratification"
+      },
+      {
+        "category": 3,
+        "total": 333,
+        "train": 233,
+        "validation": 50,
+        "test": 50,
+        "handling": "standard_deterministic_stratification"
+      },
+      {
+        "category": 5,
+        "total": 65991,
+        "train": 46194,
+        "validation": 9898,
+        "test": 9899,
+        "handling": "standard_deterministic_stratification"
+      },
+      {
+        "category": 7,
+        "total": 269,
+        "train": 188,
+        "validation": 41,
+        "test": 40,
+        "handling": "standard_deterministic_stratification"
+      },
+      {
+        "category": 9,
+        "total": 704,
+        "train": 493,
+        "validation": 105,
+        "test": 106,
+        "handling": "standard_deterministic_stratification"
+      },
+      {
+        "category": 1049,
+        "total": 18997,
+        "train": 13298,
+        "validation": 2850,
+        "test": 2849,
+        "handling": "standard_deterministic_stratification"
+      },
+      {
+        "category": 1053,
+        "total": 954,
+        "train": 668,
+        "validation": 143,
+        "test": 143,
+        "handling": "standard_deterministic_stratification"
+      },
+      {
+        "category": 1313,
+        "total": 8811,
+        "train": 6168,
+        "validation": 1322,
+        "test": 1321,
+        "handling": "standard_deterministic_stratification"
+      },
+      {
+        "category": 1842,
+        "total": 309,
+        "train": 216,
+        "validation": 46,
+        "test": 47,
+        "handling": "standard_deterministic_stratification"
+      }
+    ]
+  },
+  "splits": {
+    "train": {
+      "number_of_rows": 70789,
+      "percentage_of_complete_dataset": 70.00148331273178,
+      "number_of_categories": 10,
+      "category_counts": {
+        "0": 2083,
+        "1": 1248,
+        "3": 233,
+        "5": 46194,
+        "7": 188,
+        "9": 493,
+        "1049": 13298,
+        "1053": 668,
+        "1313": 6168,
+        "1842": 216
+      },
+      "category_percentages": {
+        "0": 2.942547570950289,
+        "1": 1.7629857746260011,
+        "3": 0.3291471838845018,
+        "5": 65.25590134060376,
+        "7": 0.26557798528019894,
+        "9": 0.6964358869315854,
+        "1049": 18.785404512000454,
+        "1053": 0.9436494370594302,
+        "1313": 8.713218155363121,
+        "1842": 0.305132153300654
+      },
+      "distribution_comparison_to_full_dataset": {
+        "metric_unit": "percentage points",
+        "mean_absolute_category_percentage_point_deviation": 0.00044474446692661094,
+        "maximum_absolute_category_percentage_point_deviation": 0.000958980780666252,
+        "total_variation_distance_percentage_points": 0.002223722334633055,
+        "category_percentage_point_deviations": {
+          "0": 0.0006439862778542249,
+          "1": 0.0008102492860753152,
+          "3": -0.00014824256790857415,
+          "5": -0.000958980780666252,
+          "7": -0.00042943128345990234,
+          "9": 0.0002677781553184211,
+          "1049": -0.0002567982591266116,
+          "1053": 0.00026253965522737843,
+          "1313": 0.00023916896015485634,
+          "1842": -0.0004302694434745735
+        }
+      }
+    },
+    "validation": {
+      "number_of_rows": 15168,
+      "percentage_of_complete_dataset": 14.999258343634118,
+      "number_of_categories": 10,
+      "category_counts": {
+        "0": 446,
+        "1": 267,
+        "3": 50,
+        "5": 9898,
+        "7": 41,
+        "9": 105,
+        "1049": 2850,
+        "1053": 143,
+        "1313": 1322,
+        "1842": 46
+      },
+      "category_percentages": {
+        "0": 2.9404008438818567,
+        "1": 1.7602848101265822,
+        "3": 0.32964135021097046,
+        "5": 65.25580168776372,
+        "7": 0.2703059071729958,
+        "9": 0.6922468354430379,
+        "1049": 18.789556962025316,
+        "1053": 0.9427742616033754,
+        "1313": 8.715717299578058,
+        "1842": 0.3032700421940928
+      },
+      "distribution_comparison_to_full_dataset": {
+        "metric_unit": "percentage points",
+        "mean_absolute_category_percentage_point_deviation": 0.0022556758617438945,
+        "maximum_absolute_category_percentage_point_deviation": 0.004298490609336958,
+        "total_variation_distance_percentage_points": 0.011278379308719472,
+        "category_percentage_point_deviations": {
+          "0": -0.0015027407905781054,
+          "1": -0.0018907152133436078,
+          "3": 0.00034592375856007385,
+          "5": -0.0010586336207012437,
+          "7": 0.004298490609336958,
+          "9": -0.003921273333229114,
+          "1049": 0.003895651765734698,
+          "1053": -0.0006126358008273769,
+          "1313": 0.0027383131750919887,
+          "1842": -0.0022923805500357775
+        }
+      }
+    },
+    "test": {
+      "number_of_rows": 15168,
+      "percentage_of_complete_dataset": 14.999258343634118,
+      "number_of_categories": 10,
+      "category_counts": {
+        "0": 446,
+        "1": 267,
+        "3": 50,
+        "5": 9899,
+        "7": 40,
+        "9": 106,
+        "1049": 2849,
+        "1053": 143,
+        "1313": 1321,
+        "1842": 47
+      },
+      "category_percentages": {
+        "0": 2.9404008438818567,
+        "1": 1.7602848101265822,
+        "3": 0.32964135021097046,
+        "5": 65.26239451476793,
+        "7": 0.26371308016877637,
+        "9": 0.6988396624472574,
+        "1049": 18.782964135021096,
+        "1053": 0.9427742616033754,
+        "1313": 8.70912447257384,
+        "1842": 0.30986286919831224
+      },
+      "distribution_comparison_to_full_dataset": {
+        "metric_unit": "percentage points",
+        "mean_absolute_category_percentage_point_deviation": 0.0025704234534486615,
+        "maximum_absolute_category_percentage_point_deviation": 0.00553419338351091,
+        "total_variation_distance_percentage_points": 0.012852117267243307,
+        "category_percentage_point_deviations": {
+          "0": -0.0015027407905781054,
+          "1": -0.0018907152133436078,
+          "3": 0.00034592375856007385,
+          "5": 0.00553419338351091,
+          "7": -0.002294336394882468,
+          "9": 0.0026715536709903676,
+          "1049": -0.0026971752384845615,
+          "1053": -0.0006126358008273769,
+          "1313": -0.0038545138291254943,
+          "1842": 0.0043004464541836485
+        }
+      }
+    }
+  },
+  "rare_categories": {
+    "standard_three_way_stratification_minimum_count": 7,
+    "minimum_count_rationale": "ceil(1 / min(validation_fraction, test_fraction)); below this count, a category's nominal quota does not reach one in both evaluation splits",
+    "number_of_categories_requiring_special_handling": 0,
+    "categories_requiring_special_handling": [],
+    "number_of_categories_mathematically_unable_to_appear_in_all_three_splits": 0,
+    "categories_mathematically_unable_to_appear_in_all_three_splits": [],
+    "samples_dropped": 0
+  },
+  "leakage_checks": {
+    "product_content_key_columns": [
+      "product_name",
+      "product_description",
+      "features",
+      "brand"
+    ],
+    "product_key_normalization": "string conversion, strip, whitespace collapse, lowercase; category excluded",
+    "pairwise_checks": {
+      "train_vs_validation": {
+        "normalized_product_key_overlap_count": 0,
+        "exact_model_text_overlap_count": 0,
+        "passed": true
+      },
+      "train_vs_test": {
+        "normalized_product_key_overlap_count": 0,
+        "exact_model_text_overlap_count": 0,
+        "passed": true
+      },
+      "validation_vs_test": {
+        "normalized_product_key_overlap_count": 0,
+        "exact_model_text_overlap_count": 0,
+        "passed": true
+      }
+    },
+    "all_checks_passed": true
+  },
+  "outputs": {
+    "modeling_dataset": "data/processed/modeling_dataset.csv",
+    "label_mapping": "data/processed/label_mapping.json",
+    "preparation_report": "data/processed/preparation_report.json",
+    "train": "data/splits/train.csv",
+    "validation": "data/splits/validation.csv",
+    "test": "data/splits/test.csv"
+  }
+}
