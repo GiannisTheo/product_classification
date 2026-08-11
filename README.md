@@ -94,8 +94,10 @@ application startup.
 └── README.md
 ```
 
-Generated evidence is intentionally versioned; model artifacts and final reports
-are not ignored.
+Large raw and reproducible outputs are intentionally kept out of Git: the source
+dataset, cleaned/modeling/split CSVs, embedding arrays, and detailed CSV/NumPy
+reports remain local. Small metadata, serving artifacts, narrative reports, and
+figures remain versioned so the workflow and deployed model are auditable.
 
 ## Data pipeline
 
@@ -183,11 +185,42 @@ category 9. The dominant error boundary is category 5 versus 1049; full evidence
 representative listings, all three systematic failure modes, and targeted
 interventions are in the analytical report.
 
-## Running the project
+## Reproducing the project
 
 Run all commands from the repository root with Python 3.10 or newer.
 
-### 1. Environment setup
+### 1. Add the original dataset
+
+The raw dataset is intentionally not stored in Git, so a fresh clone may not
+contain a `dataset/` directory. Create it and copy the original assignment file to
+the exact path `dataset/dataset.csv`:
+
+```bash
+mkdir -p dataset
+cp /absolute/path/to/dataset.csv dataset/dataset.csv
+```
+
+The file used for the recorded results has 107,841 data rows, these columns in
+this order—`product_name`, `product_description`, `features`, `brand`, and
+`category`—and this SHA-256 digest:
+
+```text
+5129e2cbd636c094a2ce639c7f7d6f4dab5ff9bb818602e2654b2a8104d1eda7
+```
+
+On systems with `sha256sum`, verify the copy with:
+
+```bash
+sha256sum dataset/dataset.csv
+git check-ignore -v dataset/dataset.csv
+```
+
+The first command should print the digest above. The second confirms that the raw
+file stays local and will not be included in a normal commit or push. Keep backup
+copies outside the repository: stage one recursively discovers the sole raw file
+with a category-like target and rejects ambiguous multiple inputs.
+
+### 2. Environment setup
 
 ```bash
 python3 -m venv .venv
@@ -197,37 +230,58 @@ bash scripts/install_dependencies.sh
 
 The installer obtains PyTorch from the official CPU wheel index and rejects CUDA
 builds and NVIDIA runtime packages. `torch` is intentionally absent from
-`requirements.txt`. The first encoder use requires network access to download the
-exact revision recorded in `embedding_metadata.json`; later runs use the local
-Hugging Face cache.
+`requirements.txt`. Installation and the first embedding run require network
+access. Embedding generation downloads `sentence-transformers/all-MiniLM-L6-v2`,
+records the resolved model revision in `embedding_metadata.json`, and caches it
+locally; inference and tests then load that recorded revision.
 
-### 2. Reproduce each stage
+### 3. Run the complete pipeline
+
+Run the stages in order; each validates the artifacts produced by the previous
+stage:
 
 ```bash
 python3 scripts/run_data_analysis.py
 python3 scripts/prepare_model_data.py
-python3 scripts/generate_embeddings.py
+python3 scripts/generate_embeddings.py --force
 python3 scripts/train_classifier.py
 python3 scripts/evaluate_model.py
 ```
 
-Existing embedding artifacts are protected from accidental overwrite because CPU
-encoding takes about 54 minutes on the recorded machine. The normal generation
-command exits safely when they exist; use `--force` only when intentional
-regeneration is required. Training and final evaluation likewise are unnecessary
-when reviewing the submitted frozen artifacts.
+The stages produce, respectively:
 
-### 3. Run tests
+1. `data_analysis/cleaned_dataset.csv` and `data_analysis/analysis.json`;
+2. the modeling data and metadata in `data/processed/`, plus deterministic CSVs
+   in `data/splits/`;
+3. six aligned NumPy arrays and their metadata in `data/embeddings/`;
+4. the classifier in `artifacts/models/` and validation evidence in
+   `reports/model_selection/`; and
+5. the calibration/decision policy in `artifacts/models/` and final evidence in
+   `reports/final_evaluation/`.
+
+`--force` is required for a full rebuild from a fresh clone because the small,
+versioned `embedding_metadata.json` already exists while the large arrays do not.
+It also protects later runs from accidental replacement. CPU embedding generation
+took about 54 minutes on the recorded machine; allow roughly 600 MiB for generated
+project files in addition to the virtual environment and Hugging Face cache.
+
+Useful checkpoints are 101,125 cleaned products; 70,789/15,168/15,168
+train/validation/test rows; and embedding shapes `(70789, 384)`, `(15168, 384)`,
+and `(15168, 384)`. The pipeline is deterministic for a fixed dependency set and
+encoder revision, but future compatible package or upstream model revisions can
+prevent byte-identical reproduction.
+
+### 4. Run tests
 
 ```bash
 pytest -q
 ```
 
-Tests force Hugging Face offline mode and use the locally cached, revision-pinned
-encoder. Cache the model once before running them in a new environment; tests do
-not access the internet themselves.
+Run tests after completing the pipeline because they validate the regenerated
+split and embedding artifacts. Tests force Hugging Face offline mode and use the
+locally cached, revision-pinned encoder; they do not access the internet.
 
-### 4. Run the API
+### 5. Run the API
 
 ```bash
 python3 scripts/run_api.py
@@ -237,7 +291,7 @@ Startup validates the full artifact contract and loads the encoder on CPU. The
 development service listens at `http://127.0.0.1:8000`; interactive OpenAPI docs
 are at `http://127.0.0.1:8000/docs`.
 
-### 5. Run the API with Docker
+### 6. Run the API with Docker
 
 Build and run the CPU-only inference image from the repository root:
 
