@@ -87,6 +87,9 @@ application startup.
 │   └── config.py                    # Central paths and frozen configuration
 ├── scripts/                         # Thin stage runners and API launcher
 ├── tests/                           # Core contracts and offline/online consistency
+├── Dockerfile                       # Self-contained CPU inference API image
+├── compose.yaml                     # Local container runner
+├── requirements-api.txt             # Pinned serving-only dependencies
 ├── requirements.txt                 # Non-Torch dependencies
 └── README.md
 ```
@@ -234,6 +237,27 @@ Startup validates the full artifact contract and loads the encoder on CPU. The
 development service listens at `http://127.0.0.1:8000`; interactive OpenAPI docs
 are at `http://127.0.0.1:8000/docs`.
 
+### 5. Run the API with Docker
+
+Build and run the CPU-only inference image from the repository root:
+
+```bash
+docker build -t product-classifier-api .
+docker run --rm --init -p 8000:8000 product-classifier-api
+```
+
+Alternatively, use Compose:
+
+```bash
+docker compose up --build
+```
+
+The build downloads and caches the exact encoder revision recorded in the model
+metadata. The running container uses Hugging Face offline mode, includes only the
+serving code and required production artifacts, runs as an unprivileged user, and
+exposes the API at `http://127.0.0.1:8000`. Set `API_PORT` before the Compose
+command to use a different host port, for example `API_PORT=8080 docker compose up`.
+
 ## API usage
 
 Readiness and safe model metadata:
@@ -272,8 +296,8 @@ labels.
   thresholds.
 - Artifact metadata, encoder revision, class order, label-map reversibility,
   dimensions, CPU policy, and safeguard settings fail fast at service startup.
-- Docker and workflow infrastructure are omitted because they do not materially
-  improve this take-home submission.
+- The Docker image caches the revision-pinned encoder at build time and serves in
+  offline mode as a non-root user with one model-loading worker.
 
 ## Limitations
 

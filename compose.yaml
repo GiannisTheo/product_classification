@@ -1,0 +1,8 @@
+services:
+  api:
+    build:
+      context: .
+    image: product-classifier-api:latest
+    init: true
+    ports:
+      - "${API_PORT:-8000}:8000"

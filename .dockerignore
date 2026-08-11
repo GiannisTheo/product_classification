@@ -1,0 +1,14 @@
+*
+!.dockerignore
+!Dockerfile
+!requirements-api.txt
+!src/
+!src/**
+!artifacts/
+!artifacts/models/
+!artifacts/models/**
+!data/
+!data/processed/
+!data/processed/label_mapping.json
+!data/embeddings/
+!data/embeddings/embedding_metadata.json
