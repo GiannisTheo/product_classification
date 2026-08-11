@@ -19,5 +19,35 @@ venv/
 
 .agents/
 .codex/
-.pytest_cache/
+/.git-backups/
 detailed_methodology.md
+
+# Large local datasets and reproducible generated data
+/dataset/*
+/data_analysis/*.csv
+/data/processed/*.csv
+/data/splits/*.csv
+/data/embeddings/*.npy
+
+# High-volume generated evaluation outputs
+/reports/**/*.csv
+/reports/**/*.npy
+
+# Model checkpoints and columnar data files
+*.ckpt
+*.h5
+*.onnx
+*.pt
+*.pth
+*.safetensors
+*.arrow
+*.feather
+*.parquet
+
+# Archives
+*.7z
+*.gz
+*.rar
+*.tar
+*.tgz
+*.zip
