@@ -2,7 +2,7 @@
 
 ## Overview
 
-This repository implements the assignment's complete product-category prediction
+This repository implements a complete product-category prediction
 workflow: data-quality analysis, conservative cleaning, leakage-safe splitting,
 CPU-only feature extraction, validation-based classifier selection, final test
 evaluation, uncertainty safeguards, error analysis, and a FastAPI serving layer.

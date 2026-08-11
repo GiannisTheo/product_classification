@@ -11,7 +11,7 @@ htmlcov/
 venv/
 .env
 .env.*
-
+*.pdf
 .idea/
 .vscode/
 .DS_Store
@@ -20,3 +20,4 @@ venv/
 .agents/
 .codex/
 .pytest_cache/
+detailed_methodology.md
